@@ -8,10 +8,35 @@ function sessionCookies(address, sessionCookie) {
 }
 
 async function dismissSetup(page) {
-  const notice = page.getByRole('button', { name: 'Continue', exact: true });
-  await notice.waitFor({ state: 'visible', timeout: 10000 }).then(() => notice.click()).catch(() => {});
-  const later = page.getByRole('button', { name: 'Configure later', exact: true });
-  await later.waitFor({ state: 'visible', timeout: 5000 }).then(() => later.click()).catch(() => {});
+  // 官方引导/设置弹窗（不同版本按钮名不同）轮询关闭：
+  // 0.2.x: Continue / Configure later；0.3.0: 「Get started」登录引导弹窗的关闭按钮（Close / 关闭）。
+  // 不关闭会遮挡后续点击；无弹窗时最多空等 2.5s 后返回。
+  const buttons = ['Continue', 'Configure later'];
+  const close = page.getByRole('button', { name: /^(Close|关闭)$/ }).first();
+  let quietSince = null;
+  const deadline = Date.now() + 12000;
+  while (Date.now() < deadline) {
+    let clicked = false;
+    for (const name of buttons) {
+      const btn = page.getByRole('button', { name, exact: true }).first();
+      if (await btn.isVisible().catch(() => false)) {
+        await btn.click().catch(() => {});
+        clicked = true;
+      }
+    }
+    if (await close.isVisible().catch(() => false)) {
+      await close.click().catch(() => {});
+      clicked = true;
+    }
+    if (clicked) {
+      quietSince = null;
+      await page.waitForTimeout(400);
+      continue;
+    }
+    if (quietSince === null) quietSince = Date.now();
+    if (Date.now() - quietSince > 2500) break;
+    await page.waitForTimeout(250);
+  }
 }
 
 async function openAuthenticatedSkillsPage(browser, address, sessionCookie) {
@@ -104,6 +129,7 @@ export async function probeBrowser(address, sessionCookie, screenshotPath, { ins
     await expect(page.getByText(/探索未至之境|Into the Unknown/, { exact: true }).first()).toBeVisible();
 
     await page.goto(`${address}/?diagnostics=1&workdsh-view=skills`, { waitUntil: 'domcontentloaded' });
+    await dismissSetup(page);
     await expect(page.getByTestId('workdsh-skills')).toBeVisible();
     await expect(page.getByRole('heading', { name: '技能市场', exact: true })).toBeVisible();
     await expect(page.getByRole('combobox', { name: '选择任务' })).toHaveCount(0);

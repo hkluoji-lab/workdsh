@@ -1,3 +1,10 @@
+## 2026-12-26 DSH 0.3.0-rc.5 适配（并入 0.1.0-alpha.58 未发布增量）
+
+- 适配 DeepSeek Harness `0.3.0-rc.5`：`cordis.patch.yml` 移除 `computer-use` 与 `computer-use-cua-driver-native` 两行（0.3.0 官方 `dsh-web-app` 已通过 `cua.patch.yml` 自带 `ui-cua` 等组合，重复声明会重复提供 CUA 服务）；保留 `workdsh-installation-probe` 与 `auto-review`。
+- `package.json`：`dependencies` 仅保留 `@deepseek-ai/dsh-experimental-auto-review` 与 `yaml`；`dsh-experimental-computer-use-cua-driver-native` 移入 `devDependencies` 供探针解析 SDK；官方依赖与 Cordis 族同步到 `0.3.0-rc.5` / `4.2.1` 系。
+- `scripts/probe-install.mjs` 断言随组合收敛（不再断言官方 CUA 行）；`scripts/probe-browser.mjs` 适配 0.3.0 官方「Get started」登录引导弹窗。
+- 本轮为基线适配，不新增模块版本号；证据见 [dsh-0.3.0-rc.5-upgrade](../../../docs/evidence/dsh-0.3.0-rc.5-upgrade.md)。
+
 # 0.1.0-alpha.58 — 2026-10-11
 
 - `productViews` 新增 `drive: 'workdsh-drive'` 视图映射（URL view 导航与 `NavigationLocation` 展示用）。

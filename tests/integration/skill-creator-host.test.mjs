@@ -4,7 +4,7 @@ import { Context } from '@deepseek-ai/cordis';
 import SkillRegistry, { renderSkillContent } from '@deepseek-ai/dsh-skill';
 import Tools from '@deepseek-ai/dsh-tools';
 // rc.3 requires a custom composition to mount an executor before running tools.
-import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native';
+import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-registry-native';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

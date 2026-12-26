@@ -210,7 +210,16 @@ export function apply(ctx: Context) {
     "content_present",
     "content_export",
   ]) {
-    if (ctx.tools.get(toolName))
+    let registered;
+    try {
+      registered = ctx.tools.get(toolName);
+    } catch (error) {
+      // 0.3.0 的 ctx.tools.get() 读取已选根注册表；组合尚未挂载根注册表时跳过预检，
+      // 由 ctx.tools.register() 自己拒绝重复名称。
+      if ((error as { code?: string })?.code === "TOOL_REGISTRY_UNAVAILABLE") break;
+      throw error;
+    }
+    if (registered)
       throw new Error(`Office tool name already registered: ${toolName}`);
   }
   registerAuthoringGuide(ctx);

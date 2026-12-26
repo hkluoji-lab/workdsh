@@ -1,7 +1,8 @@
 import { Context } from '@deepseek-ai/cordis';
 import Agents from '@deepseek-ai/dsh-agent';
 import AgentLoop from '@deepseek-ai/dsh-agent-loop';
-import Sessions from '@deepseek-ai/dsh-session';
+import Sessions from '@deepseek-ai/dsh-session-store';
+import SessionData from '@deepseek-ai/dsh-session-data-persisted';
 import Projections from '@deepseek-ai/dsh-session-projection';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 import Tools from '@deepseek-ai/dsh-tools';
@@ -11,10 +12,10 @@ import * as filesystem from '@deepseek-ai/dsh-skill-filesystem';
 import * as skillTool from '@deepseek-ai/dsh-tool-skill';
 import LocalFileSystem from '@deepseek-ai/dsh-fs-local';
 import WorkingDirectory from '@deepseek-ai/dsh-working-directory';
-// rc.3 moved tool dispatch behind an explicit executor plugin. Any custom
+// 0.3.0 moved tool dispatch behind an explicit registry plugin. Any custom
 // composition (including these fixtures) must mount one; the official bundle
 // mounts it for real runs. https://dsh docs: v0.2.1-rc.2/tool-executor-plugins
-import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native';
+import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-registry-native';
 
 // Deterministic test double for model I/O only. The official loop executes the tool.
 export class SkillRequestAdapter extends LlmAdapter {
@@ -34,4 +35,4 @@ export class SkillRequestAdapter extends LlmAdapter {
   }
 }
 
-export { createMessage, Context, Agents, AgentLoop, Sessions, Projections, SystemPrompt, Tools, Llm, Skills, filesystem, skillTool, LocalFileSystem, WorkingDirectory, nativeToolExecutor };
+export { createMessage, Context, Agents, AgentLoop, Sessions, SessionData, Projections, SystemPrompt, Tools, Llm, Skills, filesystem, skillTool, LocalFileSystem, WorkingDirectory, nativeToolExecutor };

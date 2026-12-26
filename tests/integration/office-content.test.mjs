@@ -12,6 +12,7 @@ import Storage from "@deepseek-ai/dsh-storage";
 import * as JsonStorage from "@deepseek-ai/dsh-storage-json";
 import * as StorageDomain from "@deepseek-ai/dsh-storage-domain";
 import Tools from "@deepseek-ai/dsh-tools";
+import * as nativeToolRegistry from "@deepseek-ai/dsh-tool-registry-native";
 import { AccessManager } from "../../packages/plugins/access/dist/index.js";
 import { AuditJournal } from "../../packages/plugins/audit/dist/index.js";
 const artifacts = new URL(
@@ -101,6 +102,7 @@ async function boot(root, fs = {}) {
     },
   });
   await ctx.plugin(Tools);
+  await ctx.plugin(nativeToolRegistry);
   const toolFiber = await ctx.plugin(toolPlugin);
   return { ctx, fiber, toolFiber, sections, s: ctx.workdshOfficeContent };
 }

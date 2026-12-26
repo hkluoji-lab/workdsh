@@ -1,3 +1,8 @@
+## 2026-12-26 DSH 0.3.0-rc.5 适配（并入 0.1.0-alpha.3 未发布增量）
+
+- 适配 DeepSeek Harness `0.3.0-rc.5`：工具名枚举由 0.3.0 已移除的 `ctx.tools.schemas()` 改为 `ctx.tools.getAll()`（官方 `v0.2.3-alpha.2/tool-registry-roots`）；连接器工具/资源发现、禁用还原与多实例隔离行为不变。
+- 本轮为基线适配，不新增模块版本号；证据见 [dsh-0.3.0-rc.5-upgrade](../../../docs/evidence/dsh-0.3.0-rc.5-upgrade.md)。
+
 # 0.1.0-alpha.3 — 2026-09-25
 
 - 适配 DeepSeek Harness 0.1.7-alpha.1：官方依赖精确锁定同步至 `0.1.7-alpha.1`（含 `@deepseek-ai/dsh-mcp-client`）；随包示例与远程连接器仍复用同一个官方 MCP Client，连接、工具发现与资源读取行为未变。

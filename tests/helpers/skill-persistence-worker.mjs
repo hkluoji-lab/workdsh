@@ -1,5 +1,5 @@
 import { apply as JsonlPersistence } from '@deepseek-ai/dsh-session-persistence-jsonl';
-import { createMessage, Context, Agents, AgentLoop, Sessions, Projections, SystemPrompt, Tools, Llm, Skills, filesystem, skillTool, LocalFileSystem, WorkingDirectory, SkillRequestAdapter, nativeToolExecutor } from './skill-runtime.mjs';
+import { createMessage, Context, Agents, AgentLoop, Sessions, SessionData, Projections, SystemPrompt, Tools, Llm, Skills, filesystem, skillTool, LocalFileSystem, WorkingDirectory, SkillRequestAdapter, nativeToolExecutor } from './skill-runtime.mjs';
 
 const [phase, root, skillRoot, sessionId] = process.argv.slice(2);
 const ctx = new Context();
@@ -12,7 +12,7 @@ try {
     process.stdout.write(JSON.stringify({ events: (await reader.read()).events }));
   } else {
     // rc.3 requires a custom composition to mount a tool executor explicitly.
-    for (const plugin of [LocalFileSystem, Sessions, Projections, SystemPrompt, WorkingDirectory, Tools, nativeToolExecutor, Llm, Agents, Skills, AgentLoop]) await ctx.plugin(plugin);
+    for (const plugin of [LocalFileSystem, Sessions, SessionData, Projections, SystemPrompt, WorkingDirectory, Tools, nativeToolExecutor, Llm, Agents, Skills, AgentLoop]) await ctx.plugin(plugin);
     const adapter = new SkillRequestAdapter();
     adapter.callId = `skill-${phase}`;
     ctx.llm.registerAdapter(['workdsh-test'], adapter);

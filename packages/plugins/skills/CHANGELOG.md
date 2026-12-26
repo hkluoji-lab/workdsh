@@ -1,3 +1,8 @@
+## 2026-12-26 DSH 0.3.0-rc.5 适配（并入 0.1.0-alpha.32 未发布增量）
+
+- 适配 DeepSeek Harness `0.3.0-rc.5`：技能管理「打开所在文件夹」由 `ctx.remote.session.openWorkspacePath()` 改为 `ctx.remote.desktopFiles.open()`（官方 `v0.2.3-alpha.3/desktop-files-remote`），参数与结果语义不变。
+- 本轮为基线适配，不新增模块版本号；证据见 [dsh-0.3.0-rc.5-upgrade](../../../docs/evidence/dsh-0.3.0-rc.5-upgrade.md)。
+
 ## 0.1.0-alpha.32
 
 - 适配 DeepSeek Harness `0.1.7-alpha.1`（2026-09-25，并入本未发布增量，不单独 bump）：官方依赖精确锁定同步至 `0.1.7-alpha.1`（Cordis 4.0.3）；客户端样式清除 `var(--dsw-*)` 硬编码 fallback 并改用官方语义变量。

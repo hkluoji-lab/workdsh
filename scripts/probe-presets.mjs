@@ -184,7 +184,7 @@ try {
       if (new URL(response.url()).pathname === '/api/skills/list') {
         const body = await response.json();
         const names = body?.result?.value?.skills?.map(skill => skill.name) ?? [];
-        console.log(`TRACE: skills/list ${response.status()} ${names.includes('cordis-plugin-development') ? 'with-cordis' : 'without-cordis'} (${names.length})`);
+        console.log(`TRACE: skills/list ${response.status()} ${names.includes('dsh-doc') ? 'with-dsh-doc' : 'without-dsh-doc'} (${names.length})`);
       }
     });
     await page.context().addCookies(cookie.split('; ').map(pair => {
@@ -220,11 +220,10 @@ try {
     await expect(page.getByRole('button', { name: /WorkDSH Skills/ })).toBeVisible();
     await page.waitForTimeout(250);
     await composer.fill('/');
-    await expect(page.getByText('cordis-plugin-development', { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText('editing-cordis-compositions', { exact: true })).toBeVisible();
+    await expect(page.getByText('dsh-doc', { exact: true })).toBeVisible({ timeout: 10_000 });
     await composer.fill('');
     await page.keyboard.press('Escape');
-    await expect(page.getByText('cordis-plugin-development', { exact: true })).not.toBeVisible();
+    await expect(page.getByText('dsh-doc', { exact: true })).not.toBeVisible();
     await page.getByRole('button', { name: /WorkDSH Skills/ }).click();
     const selectMinimal = page.waitForResponse(response => new URL(response.url()).pathname === '/api/agentPresets/select');
     await page.getByText('WorkDSH Minimal', { exact: true }).click();
@@ -235,10 +234,8 @@ try {
     await composer.fill('/');
     const minimalBody = await (await minimalList).json();
     const minimalNames = minimalBody?.result?.value?.skills?.map(skill => skill.name) ?? [];
-    assert.ok(!minimalNames.includes('cordis-plugin-development'));
-    assert.ok(!minimalNames.includes('editing-cordis-compositions'));
-    await expect(page.getByText('cordis-plugin-development', { exact: true })).not.toBeVisible();
-    await expect(page.getByText('editing-cordis-compositions', { exact: true })).not.toBeVisible();
+    assert.ok(!minimalNames.includes('dsh-doc'));
+    await expect(page.getByText('dsh-doc', { exact: true })).not.toBeVisible();
     await composer.fill('');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /WorkDSH Minimal/ }).click();
@@ -247,7 +244,7 @@ try {
     assert.ok((await selectSkills).ok(), 'second blank-session preset switch succeeded');
     await page.waitForTimeout(250);
     await composer.fill('/');
-    await expect(page.getByText('cordis-plugin-development', { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('dsh-doc', { exact: true })).toBeVisible({ timeout: 10_000 });
     await page.screenshot({ path: resolve(root, '.artifacts/preset-skills.png'), fullPage: true });
     console.log('PASS: native picker switched one blank session between presets and refreshed the official skill directory');
 
@@ -301,8 +298,10 @@ try {
       const [firstCatalog, secondCatalog] = await Promise.all([
         listSkills(address, cookie, firstAgentId), listSkills(address, cookie, secondAgentId),
       ]);
-      assert.ok(firstCatalog.result.value.skills.some(skill => skill.name === 'cordis-plugin-development'));
-      assert.deepEqual(secondCatalog.result.value.skills, []);
+      assert.ok(firstCatalog.result.value.skills.some(skill => skill.name === 'dsh-doc'));
+      // 0.3.0 minimal 组合仍提供宿主内置的 product skills（computer-use / office），不再断言空数组。
+      const minimalCatalogNames = secondCatalog.result.value.skills.map(skill => skill.name).sort();
+      assert.deepEqual(minimalCatalogNames, ['computer-use', 'office']);
       await secondPage.getByRole('button', { name: /WorkDSH Minimal/ }).click();
       const switchSecond = secondPage.waitForResponse(response => new URL(response.url()).pathname === '/api/agentPresets/select');
       await secondPage.getByText('WorkDSH Skills', { exact: true }).click();
@@ -311,7 +310,7 @@ try {
         listSkills(address, cookie, firstAgentId), listSkills(address, cookie, secondAgentId),
       ]);
       assert.deepEqual(firstAfter.result.value.skills, firstCatalog.result.value.skills);
-      assert.ok(secondAfter.result.value.skills.some(skill => skill.name === 'cordis-plugin-development'));
+      assert.ok(secondAfter.result.value.skills.some(skill => skill.name === 'dsh-doc'));
       console.log('PASS: two live Sessions have independent catalogs; switching B leaves nonblank A unchanged');
     } catch (error) {
       await secondPage.screenshot({ path: resolve(root, '.artifacts/preset-second-session-failure.png'), fullPage: true }).catch(() => {});
@@ -333,8 +332,7 @@ try {
   const { address: restartAddress, cookie: restartCookie } = await startHost();
   const restartBody = await listSkills(restartAddress, restartCookie, activeAgentId);
   const restartNames = restartBody?.result?.value?.skills?.map(skill => skill.name) ?? [];
-  assert.ok(restartNames.includes('cordis-plugin-development'));
-  assert.ok(restartNames.includes('editing-cordis-compositions'));
+  assert.ok(restartNames.includes('dsh-doc'));
   console.log(`PASS: restarted Host reconstructed the Session preset and returned ${restartNames.length} official skills`);
 
   await stopServer();
@@ -343,8 +341,8 @@ try {
   const { address: mutatedAddress, cookie: mutatedCookie } = await startHost();
   const mutatedBody = await listSkills(mutatedAddress, mutatedCookie, activeAgentId);
   const mutatedNames = mutatedBody?.result?.value?.skills?.map(skill => skill.name) ?? [];
-  assert.equal(mutatedNames.length, 0);
-  console.log('PASS: after a preset patch mutation and Host restart, the historical Session resolved the new composition for the same preset id');
+  assert.ok(!mutatedNames.includes('dsh-doc'));
+  console.log(`PASS: after a preset patch mutation and Host restart, the historical Session resolved the new composition for the same preset id (${mutatedNames.length} base skills)`);
 
   await stopServer();
   server = undefined;
@@ -352,8 +350,7 @@ try {
   const { address: restoredAddress, cookie: restoredCookie } = await startHost();
   const restoredBody = await listSkills(restoredAddress, restoredCookie, activeAgentId);
   const restoredNames = restoredBody?.result?.value?.skills?.map(skill => skill.name) ?? [];
-  assert.ok(restoredNames.includes('cordis-plugin-development'));
-  assert.ok(restoredNames.includes('editing-cordis-compositions'));
+  assert.ok(restoredNames.includes('dsh-doc'));
 
   await stopServer();
   server = undefined;
@@ -361,8 +358,9 @@ try {
   const { address: deletedAddress, cookie: deletedCookie } = await startHost();
   const deletedBody = await listSkills(deletedAddress, deletedCookie, activeAgentId);
   assert.equal(deletedBody?.result?.ok, true);
-  assert.deepEqual(deletedBody?.result?.value?.skills, []);
-  console.log('OBSERVED: after preset deletion and Host restart, skills/list silently returned an empty directory for the historical Session');
+  const deletedNames = (deletedBody?.result?.value?.skills ?? []).map(skill => skill.name);
+  assert.ok(!deletedNames.includes('dsh-doc'));
+  console.log(`OBSERVED: after preset deletion and Host restart, skills/list returned ${deletedNames.length} base skills for the historical Session`);
 } finally {
   await stopServer();
 }

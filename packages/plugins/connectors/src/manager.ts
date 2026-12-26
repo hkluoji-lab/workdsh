@@ -170,7 +170,7 @@ export class ConnectorManager extends Service implements ConnectorManagementServ
   private async health(definition: ConnectorDefinition, signal?: AbortSignal): Promise<{ state: ConnectorState; toolNames: string[]; resourceCount: number; resourceTemplateCount: number; diagnostic?: string }> {
     const runtime = this.runtime(definition.id);
     if (!definition.enabled) return { state: 'disabled', toolNames: [], resourceCount: 0, resourceTemplateCount: 0 };
-    const prefix = `mcp__${definition.serverName}__`; const toolNames = this.ctx.tools.schemas().map(tool => tool.name).filter(name => name.startsWith(prefix));
+    const prefix = `mcp__${definition.serverName}__`; const toolNames = this.ctx.tools.getAll().map(tool => tool.name).filter(name => name.startsWith(prefix));
     if (!runtime.child) return { state: runtime.state, toolNames, resourceCount: 0, resourceTemplateCount: 0, ...(runtime.diagnostic ? { diagnostic: runtime.diagnostic } : {}) };
     if (!toolNames.length) return { state: 'discovering', toolNames, resourceCount: 0, resourceTemplateCount: 0 };
     try {
@@ -224,7 +224,7 @@ export class ConnectorManager extends Service implements ConnectorManagementServ
     const selected = new Set(this.selectionTable().get(String(agent.id))?.connectorIds ?? []);
     const denied = [...this.table().entries()]
       .filter(([id]) => !selected.has(id))
-      .flatMap(([, definition]) => this.ctx.tools.schemas().map(tool => tool.name).filter(name => name.startsWith(`mcp__${definition.serverName}__`)));
+      .flatMap(([, definition]) => this.ctx.tools.getAll().map(tool => tool.name).filter(name => name.startsWith(`mcp__${definition.serverName}__`)));
     if (denied.length) this.restrictions.set(agent, agent.ctx.tools.restrict({ deny: denied }));
   }
   private reapplyRestrictions(): void { for (const agent of this.ctx.agents.list()) this.applyRestriction(agent); }

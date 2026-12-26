@@ -9,7 +9,7 @@ import * as JsonStorage from '@deepseek-ai/dsh-storage-json';
 import * as StorageDomain from '@deepseek-ai/dsh-storage-domain';
 import Tools from '@deepseek-ai/dsh-tools';
 // rc.3 requires a custom composition to mount a tool executor explicitly.
-import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native';
+import * as nativeToolExecutor from '@deepseek-ai/dsh-tool-registry-native';
 import { AccessManager, SessionAccessBridge, ToolAccessBridge } from '../../packages/plugins/access/dist/index.js';
 import { createRequire } from 'node:module';
 const { ApiSessionNotFound } = await import(createRequire(new URL('../../packages/plugins/access/package.json', import.meta.url)).resolve('@deepseek-ai/dsh-api-session-controller'));

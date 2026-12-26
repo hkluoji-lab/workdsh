@@ -1,3 +1,8 @@
+## 2026-12-26 DSH 0.3.0-rc.5 适配（并入 0.1.0-alpha.13 未发布增量）
+
+- 适配 DeepSeek Harness `0.3.0-rc.5`：工具注册判重预检 `ctx.tools.get(name)` 读取 `TOOL_REGISTRY_UNAVAILABLE`（组合未挂载根工具注册表）时跳过预检，由官方 `ctx.tools.register()` 负责拒绝重复注册；其余错误照旧抛出，工具清单与行为不变。
+- 本轮为基线适配，不新增模块版本号；证据见 [dsh-0.3.0-rc.5-upgrade](../../../docs/evidence/dsh-0.3.0-rc.5-upgrade.md)。
+
 ## 0.1.0-alpha.13
 
 为资料库提供在线编辑能力（未发布）。证据见 [library-alpha1](../../../docs/evidence/library-alpha1.md) 2026-11-22 节。
