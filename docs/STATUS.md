@@ -1,6 +1,6 @@
 # 当前进度
 
-## 2026-12-26（补）：升级后全面复查 + 线上关键回归修复（已上线，0 启动告警；未 commit）
+## 2026-12-26（补）：升级后全面复查 + 线上关键回归修复（已上线，0 启动告警；已 commit/push）
 
 用户指令「**针对以上升级是否还有未完成的请全面分析总结，针对有问题的进行升级**」。**已完成复查、定位并修复线上 2 处 0.3.0 接口真实回归与 3 项遗留项；工作台兼容性经实测仍为真实不兼容，未伪造兼容。** 线上 `dsh` = `1panel/deepseek-harness:0.3.0-rc.5`，`healthy`、`RestartCount=0`。
 
@@ -13,7 +13,8 @@
 - **服务器构建源码同步**：`workdsh-src/packages/plugins/{connectors/src/manager.ts,skills/src/client/management.ts}` 已打同样补丁；工作台两包源码同步到已部署版本并重建 `dist`；`/opt/dsh-upgrade-030/workbench-src-backup-20261226/` 保留原版源码备份。
 - **仓库探针补齐**：`probe:presets` 适配 0.3.0（创造模式官方技能由 `cordis-plugin-development` 等 4 个改为 `dsh-doc`；minimal 预设现含 2 个宿主内置产品技能 `computer-use`/`office`，不再断言空数组）后 **PASS**（含预设切换/非空会话锁定/双会话隔离/重启重建/改补丁/删除）；`probe:experts` **PASS**（13 项：六独立 Profile 层、真实会话绑定、召唤草稿交接、专家创建入口、编辑器响应式、Skill 引用选择保存、发布、重启持久化）。
 - **线上终验**：启动日志 0 条 `did not activate/failed to import/disabling/disabled`；`https://dsh.10ge.cn/` 302→`/portal`；真实 Chromium 首页/新会话、连接器（1 已连接/2 工具）、技能页（技能市场+OPC，37 已装/93 可装）、Plugins、工作台（两个均可用并打开）、资料库、网盘、项目、助理、Automation tasks；偶见瞬态 `Failed to fetch`（重载技能页时 `tTeam/getCatalog` 与 cordis inventory，非阻断，curl 直连网关正常）。
-- **仍未解决/未执行**：① `/kb`、`/pan` 上游 `192.168.11.3:8867` 不可达（`ping` 100% 丢包，升级前既有外部服务/主机问题，需外部主机恢复）；② `git commit`/`git push` 待授权（`docs/**` 需 `git add -f`）。
+- **仍未解决**：`/kb`、`/pan` 上游 `192.168.11.3:8867` 不可达（`ping` 100% 丢包，升级前既有外部服务/主机问题，需外部主机恢复）。
+- **提交与推送（已执行）**：`39078d5eef`（library pack 清单 xlsx 补漏）、`c24e4f6653`（DSH 0.3.0-rc.5 升级全套，含 `docs/dsh-v0.3.0-rc.5/` 官方镜像与两份升级证据，`docs/**` 以 `git add -f` 入库）；`git push fork main` 与 `git push mygitee main` 均成功（`8261af0661..c24e4f6653`）。
 - **备份**：`/opt/dsh-upgrade-030/hotfix-20261226/`（connectors `manager.js`、skills 两 js、`workdsh-bundle/package.json`、`cordis.patch.yml`、3 个 browser-use 旧目录、`workdsh-src` 两源文件）；`/opt/dsh-upgrade-030/workbench-deploy-20261226/`（compose、profile `package.json`、安装归档状态 json、旧工作台两包 `node_modules`）。
 - **证据**：[dsh-0.3.0-rc.5-upgrade.md](evidence/dsh-0.3.0-rc.5-upgrade.md)（第七节）。
 

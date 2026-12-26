@@ -257,4 +257,4 @@
 - `/api/tTeam/getCatalog`（第三方 `dsh-expert@0.5.28` Typert Remote）：curl 直连网关可正常响应 `gateway/bad-request`（正常协议校验）；完整重载技能页时客户端偶见 `Failed to fetch` / cordis inventory 瞬态 abort（无 HTTP 4xx/5xx 记录，重试/再加载恢复），不影响页面功能，暂不升级（`dsh-expert@0.5.34` 无 DSH 0.3.0 适配声明）。
 - `/kb` `/pan`：上游 `192.168.11.3:8867` 仍不可达（服务器 ping 100% 丢包、无路由响应，升级前既有外部主机/服务问题，需外部主机恢复）。
 - 探针容器 `dsh-probe-031` 与 SSH 隧道已停止；`/opt/dsh-probe-030` 数据副本暂留（含实验与补丁副本）可删。
-- 未执行：`git commit`/`git push`（需用户授权；`docs/**` 须 `git add -f`）。
+- 已执行：`git commit` `c24e4f6653`（+ 提交 `39078d5eef`）并推送 `fork` / `mygitee` 的 `main`（`8261af0661..c24e4f6653`）。
