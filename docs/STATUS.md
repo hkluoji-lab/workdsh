@@ -1,6 +1,6 @@
 # 当前进度
 
-## 2027-01-02：线上 `dsh.10ge.cn` 切换 **`0.4.0-rc.2`**（官网 latest；实机全功能验证通过；备份 18G；未 commit）
+## 2027-01-02：线上 `dsh.10ge.cn` 切换 **`0.4.0-rc.2`**（官网 latest；仓库基线同批对齐；实机全功能验证通过；备份 18G；已 commit/push）
 
 用户指令「现在官网最新版本是否可以升级。请分析升级前各功能与备份应用。需要升级到最新版。」
 
@@ -19,7 +19,7 @@
 - **文档**：复制官方镜像 `docs/dsh-v0.4.0-rc.2/`（12M）；`AGENTS.md` 基线改为 `0.4.0-rc.2` 并追加证据链接；`docs/MODULE-VERSIONS.md` 记基线适配说明。
 - **线上 browser-use 三包升级（已完成）**：`dsh-browser-use`、`dsh-experimental-browser-use-runtime`、`dsh-experimental-browser-use-playwright-mcp` 由 0.3.0-rc.5 替换为 **`0.4.0-rc.2`**；旧目录备份 `/opt/dsh-upgrade-040/browser-use-backup-20270102/`；重启后 `healthy`、启动零告警、公网 302 正常。
 - **仍未解决**：`/kb`、`/pan` 上游 `192.168.11.3:8867` 仍不可达（既有外部主机问题）；历史兼容豁免键保留（无害）。
-- **提交与推送**：本轮仓库/文档改动已提交并推送 `fork` 与 `mygitee`（见最终记录；`docs/**` 以 `git add -f` 入库）。
+- **提交与推送（已执行）**：`8a5769fbea`（DSH 基线对齐 0.4.0-rc.2 + 线上 browser-use 升级 + 文档镜像/证据，940 文件；`docs/**` 以 `git add -f` 入库）已推送 `fork/main` 与 `mygitee/main`（`c1c9b8a859..8a5769fbea`）。
 - **证据**：[dsh-0.4.0-rc.2-upgrade.md](evidence/dsh-0.4.0-rc.2-upgrade.md)。
 
 ## 2026-12-26（补）：升级后全面复查 + 线上关键回归修复（已上线，0 启动告警；已 commit/push）

@@ -1,6 +1,6 @@
 # DSH 基线升级记录：`0.3.0-rc.5` → `0.4.0-rc.2`（2027-01-02）
 
-> **结论**：官网最新稳定通道为 `@deepseek-ai/dsh@0.4.0-rc.2`（`latest`/`next`，2026-12-29 发布；镜像 `1panel/deepseek-harness:latest` = `0.4.0-rc.2`，2026-12-30）。经隔离探针与实际线上切换验证，**可以升级**；线上 `dsh.10ge.cn` 已于 2027-01-02 切换为 `1panel/deepseek-harness:0.4.0-rc.2`（`healthy`、`RestartCount=0`、启动零告警）。`alpha` 通道 `0.4.1-alpha.2` 不跟进。
+> **结论**：官网最新稳定通道为 `@deepseek-ai/dsh@0.4.0-rc.2`（`latest`/`next`，2026-12-29 发布；镜像 `1panel/deepseek-harness:latest` = `0.4.0-rc.2`，2026-12-30）。经隔离探针与实际线上切换验证，**可以升级**；线上 `dsh.10ge.cn` 已于 2027-01-02 切换为 `1panel/deepseek-harness:0.4.0-rc.2`（`healthy`、`RestartCount=0`、启动零告警）。`alpha` 通道 `0.4.1-alpha.2` 不跟进。本仓库基线与线上 `browser-use` 三包已同批对齐到 `0.4.0-rc.2`（提交 `8a5769fbea`）。
 
 ## 一、目标版本与差异要点
 
@@ -75,4 +75,4 @@
 
 - `/kb`、`/pan` 上游 `192.168.11.3:8867` 仍不可达（既有外部主机问题）。
 - 旧 `compatibility.json` 中 0.2.2/0.3.0 历史豁免键保留（无害）；`schedule.json` 仍为 v2 但 0.4.0 下正常读取与调度。
-- 本轮仓库与文档改动已提交并推送到 `fork` / `mygitee`（提交见 STATUS/最终汇报）。
+- 本轮仓库与文档改动已提交并推送到 `fork` / `mygitee`：提交 `8a5769fbea`（`c1c9b8a859..8a5769fbea`，`docs/**` 以 `git add -f` 入库）。
