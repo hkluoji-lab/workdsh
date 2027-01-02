@@ -1,5 +1,18 @@
 # 当前进度
 
+## 2027-01-02（补）：线上 `dsh.10ge.cn` 新增「官网新版本自动发现 + 门户提示」（cron 每 6 小时；仅通知不自动升级；已上线并验证）
+
+用户指令「能否给 dsh.10ge.cn 添加一个自动发现官网有新版本，本网站获得版本，自动升级同步的功能。」经确认选择：**仅自动发现+通知**、**`latest` 通道**、**门户页提示 + 状态文件/日志**。
+
+- **实现**：
+  - 主机脚本 `data/dsh/bin/dsh-update-check.py`：`docker exec dsh` 读当前版本 → 查询 npm registry `@deepseek-ai/dsh` 的 `dist-tags.latest`（官方源，npmmirror 备用）→ semver 比较 → 原子写 `data/dsh/tmp/dsh-update-status.json` + 追加 `dsh-update-check.log`（失败时 `ok:false,updateAvailable:false` 保留上次 latest）。
+  - cron `/etc/cron.d/dsh-update-check`（root:root 644）：`17 */6 * * * root /usr/bin/python3 …/bin/dsh-update-check.py`；以 root 运行因 `data/dsh/tmp` 为 root:root（同 `dsh-crash-watch`）。
+  - 门户服务 `portal/src/server.mjs` 新增公开只读 `GET /api/portal/update-status`（`Cache-Control: no-store`，仅返回版本/检测时间，读容器内 `/data/dsh/tmp/dsh-update-status.json`）；`portal/site/portal.js` + `styles.css` 追加 `.update-banner` 提示条（仅 `ok===true && updateAvailable===true` 时显示，按版本号存 `localStorage` 关闭记忆；无内联脚本/样式，未改 index.html/Caddyfile）。
+  - 备份：`data/dsh/portal/.bak.update-check.20270102/`；`docker compose restart` 生效。
+- **验证**：`node --check` 通过；手动运行脚本 `UP-TO-DATE current=0.4.0-rc.2 latest=0.4.0-rc.2 channel=latest`；公网 `/api/portal/update-status` 200 `updateAvailable:false`；临时每分钟 cron 实测触发后删除；模拟 `latest:0.4.0-rc.3, updateAvailable:true` 的 Playwright 验收 **14/14 PASS**（桌面/移动提示条显示、文案、关闭隐藏、刷新记忆、0 console/page error）；恢复真实状态后提示条隐藏；`/portal` 200、`/` 302→`/portal`、容器 `healthy`。
+- **边界**：服务器无法直连 Docker Hub，故不自动拉镜像/切换；升级仍按 [dsh-0.4.0-rc.2-upgrade.md](evidence/dsh-0.4.0-rc.2-upgrade.md) 人工流程执行；alpha 不跟进。
+- **证据**：[dsh-auto-update-notice.md](evidence/dsh-auto-update-notice.md)。
+
 ## 2027-01-02：线上 `dsh.10ge.cn` 切换 **`0.4.0-rc.2`**（官网 latest；仓库基线同批对齐；实机全功能验证通过；备份 18G；已 commit/push）
 
 用户指令「现在官网最新版本是否可以升级。请分析升级前各功能与备份应用。需要升级到最新版。」
