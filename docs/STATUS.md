@@ -1,5 +1,21 @@
 # 当前进度
 
+## 2027-01-02（再补）：`dsh.10ge.cn` 系统更新面板——每 15 天自动检测 + 管理员手动按钮升级 + 升级前备份/回退（已上线全验证）
+
+用户指令「升级功能在哪体现看到，改为每15天自动检测官网功能。手动运行按钮升级。升级前对所有要注意安全相关插件进行备份与回退功能。」
+
+- **界面体现**：门户 `https://dsh.10ge.cn/portal` 管理员登录后显示「系统更新」区块（`#system-update`，页脚「系统更新」入口，非管理员/未登录隐藏且 API 401/403）；展示当前/官网最新/上次检测/下次自动检测/worker 在线，按钮「立即检测官网版本」「备份并升级到 vX」「回退到升级前版本 vX」，含二次确认、步骤日志、升级/回退记录与备份清单。新版本提示条文案同步引导管理员到该面板。
+- **每 15 天自动检测**：`dsh-update-check.py` 升 schema 2（`intervalDays:15`、`nextCheckAt`、`--force`、`latestImagePresent`）；`/etc/cron.d/dsh-update-check` 改每日 03:17 触发、脚本内部 15 天门控（未到期记 `SKIP`），失败 24h 重试；当前下次自动检测 `2027-01-17T14:13:22Z`。
+- **手动升级/回退**：新增主机 root systemd 服务 `dsh-upgrade-worker.service` + `data/dsh/bin/dsh-upgrade-worker.py`，经共享队列 `data/dsh/tmp/update-jobs/requests/` 串行执行（门户无 docker socket）：
+  - 备份：`/opt/dsh-auto-upgrade/backups/<id>/{backup.tar,manifest.json}`（sha256），覆盖 profile 全部插件与依赖（30 个：27 个 workdsh/第三方插件 + browser-use 三包）、兼容/补丁配置、门户账号/密钥/站点、storages/sessions 等业务数据、派生挂载文件、compose/.env；保留最近 5 份。
+  - 升级：预检（版本/基线镜像/目标镜像）→ 备份 → compose 切镜像并重建 → healthy/版本/门户接口/启动日志告警验证；任一步失败自动恢复备份与旧镜像（`autoRolledBack`）。
+  - 回退：先自动备份当前状态为安全备份 → 恢复指定升级前备份 → 重建验证；失败自动恢复回退前状态（`autoRestored`）。
+  - 门户管理 API：`/api/portal/update/admin/{state,check,upgrade,rollback}`（admin 会话、互斥、审计日志）。
+- **验证**：worker 沙箱（假 docker）**32/32 PASS**（检测/升级/回退/预检失败零改动/容器退出自动回退/日志告警自动回退）；线上真实备份实测 2.6 GB、53s、232,461 条目、30 插件、25 项 0 缺失（测试备份已清理）；15 天门控 `--force`/`SKIP`/到期触发/临时每分钟 cron 实测均通过；鉴权 401/403/200；立即检测按钮真实执行成功；模拟 v0.4.0-rc.3 点击升级预检因镜像源 TLS 超时安全失败（compose md5、容器 StartedAt 不变，无备份/无回退点）；回退参数 400/404；Playwright **23/23 + 7/7 PASS**（面板显示/确认弹层取消/检测刷新/移动端/非管理员隐藏/回退按钮与备份清单/0 页面错误）。
+- **硬门槛**：服务器无法访问 Docker Hub 且镜像源均不可用，真实升级需先通过 1Panel/离线导入目标镜像 `1panel/deepseek-harness:<target>` 再点按钮；跨版本兼容适配（compatibility/工作台/客户端补丁）不自动完成，由健康+日志门槛发现异常并自动回退。
+- **最终线上状态**：`current=latest=0.4.0-rc.2`、`updateAvailable:false`、`backups=[] history=[] restorePoint=null`、worker `active`、容器 `healthy`、`/portal` 200、`/` 302→`/portal`。
+- **证据**：[dsh-update-console.md](evidence/dsh-update-console.md)。
+
 ## 2027-01-02（补）：线上 `dsh.10ge.cn` 新增「官网新版本自动发现 + 门户提示」（cron 每 6 小时；仅通知不自动升级；已上线并验证）
 
 用户指令「能否给 dsh.10ge.cn 添加一个自动发现官网有新版本，本网站获得版本，自动升级同步的功能。」经确认选择：**仅自动发现+通知**、**`latest` 通道**、**门户页提示 + 状态文件/日志**。
