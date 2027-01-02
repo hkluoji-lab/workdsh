@@ -34,6 +34,6 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.2.1"
+    "@deepseek-ai/cordis": "4.3.0"
   }
 }

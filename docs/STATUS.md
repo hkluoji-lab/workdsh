@@ -1,5 +1,27 @@
 # 当前进度
 
+## 2027-01-02：线上 `dsh.10ge.cn` 切换 **`0.4.0-rc.2`**（官网 latest；实机全功能验证通过；备份 18G；未 commit）
+
+用户指令「现在官网最新版本是否可以升级。请分析升级前各功能与备份应用。需要升级到最新版。」
+
+- **版本结论**：官网 `latest`/`next` = **`@deepseek-ai/dsh@0.4.0-rc.2`**（2026-12-29），镜像 `1panel/deepseek-harness:0.4.0-rc.2`（Docker Hub `latest`，2026-12-30，ID `256be65710b6`，Node `v24.24.0`）；`alpha`=`0.4.1-alpha.2` 不跟进。依赖族：Cordis 4.3.0、loader/include 1.3.0、timer 1.4.0、schemastery 3.21.0（Node engines 不变）。
+- **官方破坏性变更摘要**（`docs/upgrade-guide` v0.4.0）：Cordis 关联键改 `:`（旧 `.` 暂静默兼容）、`ctx.on` 选项对象、`agentCarrier` 移除、`auxiliary-model` 配置迁移、`ctx.agents.create()` 取代 `agentLoop.create()`、timer 迁 `std:timer`、Workspace Files 需 `WorkspaceLocation`/移除 `workspaceRoot`、forge 拆分、`session/searchStream` 取代 `session/search`、**workspace 存储 v3**（`Workspace.path` 移除，旧版拒绝读取重写文件）、**schedule 存储 v3**、pi-ai 模型目录移除 57 条、新建文本 `0644` 等。
+- **升级前完整备份**：`/opt/dsh-upgrade-040/backup-20270102-130236`（约 18G；全量 `data/dsh` + compose/.env + tmp 派生文件 + profile 元数据 + storages + portal users + docker inspect/images；切换前已增量刷新）。路径记于 `/opt/dsh-upgrade-040/current-backup-path`。
+- **线上适配（探针验证后部署）**：
+  - `compatibility.json` → **33 键**（原 24 键追加 `0.4.0-rc.2`；新增 quality α.58/α.59、inventory 0.1.1/0.1.2、browser-use 0.3.0 三包、image-gen 0.14.3、mcp-manager-plus 0.5.3 等键）。
+  - 工作台重发（workdsh-src 同步并重建 dist）：`quality-analysis` α.58→**`3.0.0-alpha.59`**（`hostCompatibility: sdk ^1.0.0 / harness >=0.2.2-rc.1 <0.5.0-0`，sha `349f0849…`）、`workbench-inventory-check` 0.1.1→**`0.1.2`**（sha `c18f030f…`）；同步归档、安装收据、profile 指针。
+  - 会话客户端补丁按 0.4.0 重派生：源文件 sha `47a2b1c1…` → 补丁 `d8fa0724…6818513`，覆盖 `data/dsh/tmp/dsh-client-ui-conversation.client.js`（既有 compose 只读挂载）。
+  - 派生入口加固：`docker-entrypoint.sh` 增加 `--max-old-space-size=6144`（防 12-27 曾发生的 Node ~2G 堆 OOM 重启，容器限额 8G）。
+  - compose `image` → `1panel/deepseek-harness:0.4.0-rc.2`，`up -d --force-recreate` ~12s `healthy`。
+- **验证**：启动**零告警**；`healthy`、`RestartCount=0`、CLI `0.4.0-rc.2`；公网 302→`/portal`；完整浏览器验收（直连隧道）：首页/Workspaces/历史会话、技能页 38 已安装/93 可安装/SkillHub 304,978、连接器 1 已连接/2 工具、工作台两项「可用」且质量分析/门店库存核查均可打开、项目/资料库/助理/Plugins/行业应用、Automation tasks 定时任务保留（下次 01-03 04:15）；**0 console error / 0 pageerror / 0 API 失败**。`storages/workspace.json` 已迁移 **v3**，`schedule.json` 仍 v2 且工作正常。
+- **回滚注意**：workspace v3 不可被 0.3.0 读取，回滚必须用 18G 备份还原 `data/dsh`（至少 `storages/`、`sessions/`、`profiles/web`）+ 原派生文件 + compose 镜像改回 `0.3.0-rc.5`（镜像本地保留）后 `--force-recreate`。
+- **仓库基线对齐（已完成）**：依赖闭包 382 个 dsh 包全部切 `0.4.0-rc.2`（替换 11 个包），Cordis `4.3.0` 族（loader/include/group 1.3.0、timer 1.4.0、schemastery 3.21.0）；`dsh-client-store`/`dsh-typert-generator`/`dsh-experimental-computer-use-cua-driver-native` 保留为显式 devDeps `0.4.0-rc.2`；`scripts/check-published-versions.mjs` 同步；**0 行业务源码改动**、不 bump 模块版本。`typecheck`/`build`/`check:versions`/`check:plan` PASS；`test:integration` 111/111 与全部模块测试套件 PASS；`probe:install/browser/skills/presets/experts` 全部 PASS（`probe:remote:generate` 为 D01 既定已知缺口未作为门禁）。
+- **文档**：复制官方镜像 `docs/dsh-v0.4.0-rc.2/`（12M）；`AGENTS.md` 基线改为 `0.4.0-rc.2` 并追加证据链接；`docs/MODULE-VERSIONS.md` 记基线适配说明。
+- **线上 browser-use 三包升级（已完成）**：`dsh-browser-use`、`dsh-experimental-browser-use-runtime`、`dsh-experimental-browser-use-playwright-mcp` 由 0.3.0-rc.5 替换为 **`0.4.0-rc.2`**；旧目录备份 `/opt/dsh-upgrade-040/browser-use-backup-20270102/`；重启后 `healthy`、启动零告警、公网 302 正常。
+- **仍未解决**：`/kb`、`/pan` 上游 `192.168.11.3:8867` 仍不可达（既有外部主机问题）；历史兼容豁免键保留（无害）。
+- **提交与推送**：本轮仓库/文档改动已提交并推送 `fork` 与 `mygitee`（见最终记录；`docs/**` 以 `git add -f` 入库）。
+- **证据**：[dsh-0.4.0-rc.2-upgrade.md](evidence/dsh-0.4.0-rc.2-upgrade.md)。
+
 ## 2026-12-26（补）：升级后全面复查 + 线上关键回归修复（已上线，0 启动告警；已 commit/push）
 
 用户指令「**针对以上升级是否还有未完成的请全面分析总结，针对有问题的进行升级**」。**已完成复查、定位并修复线上 2 处 0.3.0 接口真实回归与 3 项遗留项；工作台兼容性经实测仍为真实不兼容，未伪造兼容。** 线上 `dsh` = `1panel/deepseek-harness:0.3.0-rc.5`，`healthy`、`RestartCount=0`。
